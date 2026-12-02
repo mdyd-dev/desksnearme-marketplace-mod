@@ -14,10 +14,19 @@ picture entirely.
 
 ## State: foundation only
 
-The rebuild is essentially one day's work — 2026-10-19, the day of the pivot decision — plus a
-later config commit. The old 9,847-line `app/` was deliberately cleared in `78a8d56`. Measured
-against the ten-step order at the end of `MODULARIZATION_PLAN.md`, steps 0, 1, 3, 8 and part of 4
-are done; steps 2, 5, 6, 7, 9 and 10 have not started. What exists today:
+The project has been dormant since **the end of August 2026**, about three months. Git history
+hides this, because `git init` only ran at the pivot — the real timeline is:
+
+- **to 2026-08-29** — the original app built and iterated on. None of it is in git history; it
+  arrives as a single squashed commit, `4f6bf05`.
+- **2026-10-19, 08:21–10:25** — one session: initialize the repo, install the modules, clear the
+  old 9,847-line `app/` (`78a8d56`), build role-aware signup, write up a `pos-module-core` bug.
+  Deployed at 09:51.
+- **2026-10-28** — one commit adding editor and MCP tooling config. No product change.
+
+So what follows is a single morning's module installation, not a partial build left mid-flight.
+Measured against the ten-step order at the end of `MODULARIZATION_PLAN.md`, steps 0, 1, 3, 8 and
+part of 4 are done; steps 2, 5, 6, 7, 9 and 10 have not started. What exists today:
 
 | Area | Status |
 | :--- | :--- |
@@ -43,10 +52,15 @@ layout was carried over from the old app while the pages it links to were delete
 15 nav and footer links 404. Working paths are `/`, `/signup`, `/sessions/new`, `/users/new` and
 `/passwords/reset`. That is expected at this stage, not a defect to report.
 
-> **`CLAUDE.md` is stale.** It was written before the modular pivot and still describes the old
-> structure (`app/schema/*.yml`, `app/graphql/**`, listings/messages/profiles pages). None of
-> that exists on this branch. It is useful only as a description of the *product* and of where
-> the rebuild is heading. `MODULARIZATION_PLAN.md` is the current source of truth.
+It is also **two commits behind this branch.** The deploy went out at 09:51 on 2026-10-19; the
+two captcha commits landed at 10:21 and 10:25, so the captcha wiring you can read on `modular`
+has never actually run on an instance — `c0f6916` says as much in its own message.
+
+> **`CLAUDE.md` is stale.** It was last edited on 2026-08-05, before the modular pivot, and
+> still describes the old structure (`app/schema/*.yml`, `app/graphql/**`,
+> listings/messages/profiles pages). None of that exists on this branch. It is useful only as a
+> description of the *product* and of where the rebuild is heading.
+> `MODULARIZATION_PLAN.md` is the current source of truth.
 
 ## What a review is most useful on
 
