@@ -8,12 +8,16 @@ Desks Near Me — a workspace listing marketplace (guest / host / admin). It is 
 module-first** on platformOS, on top of the official `pos-modules`, rather than migrated from the
 old MarketplaceKit app.
 
-Review the branch **`modular`**, not `main`. `main` is the initial import and is 8 commits behind.
+Review the branch **`modular`**, not `main`. GitHub still defaults to `main`, which is the
+pre-pivot app as of 2026-10-19 and is 8 commits behind — landing there gives you the wrong
+picture entirely.
 
 ## State: foundation only
 
-Nine commits in. The old 9,847-line `app/` was deliberately cleared in `78a8d56` and is being
-rebuilt step by step. What exists today:
+The rebuild is essentially one day's work — 2026-10-19, the day of the pivot decision — plus a
+later config commit. The old 9,847-line `app/` was deliberately cleared in `78a8d56`. Measured
+against the ten-step order at the end of `MODULARIZATION_PLAN.md`, steps 0, 1, 3, 8 and part of 4
+are done; steps 2, 5, 6, 7, 9 and 10 have not started. What exists today:
 
 | Area | Status |
 | :--- | :--- |
@@ -25,7 +29,19 @@ rebuilt step by step. What exists today:
 | Carried over unchanged | `app/assets` (CSS design system, JS, fonts, images), `app/translations` |
 | Not yet rebuilt | listings, photos, geo search, messaging, favorites, profiles, admin |
 
-Staging runs this branch and serves the module build. Ask JJ for the instance URL.
+## Two instances — don't confuse them
+
+| Instance | What it runs | Use it for |
+| :--- | :--- | :--- |
+| **Legacy** | `main` @ `4f6bf05` — the full pre-module app: 55 pages, 76 GraphQL files, 9 schemas | Clicking through the actual product. This is the working site and the design reference. |
+| **Modular** | the `modular` branch — the module foundation | Seeing how far the rebuild has got: homepage scaffold, signup, module auth pages |
+
+Ask JJ for both URLs and a login; neither is in the repo.
+
+The modular instance is **not a demo.** Its homepage is an auth-state debug scaffold, and the
+layout was carried over from the old app while the pages it links to were deleted, so 11 of its
+15 nav and footer links 404. Working paths are `/`, `/signup`, `/sessions/new`, `/users/new` and
+`/passwords/reset`. That is expected at this stage, not a defect to report.
 
 > **`CLAUDE.md` is stale.** It was written before the modular pivot and still describes the old
 > structure (`app/schema/*.yml`, `app/graphql/**`, listings/messages/profiles pages). None of
@@ -84,7 +100,7 @@ The plan's own open questions are listed at the end of `MODULARIZATION_PLAN.md`.
 
 ## Running it
 
-- **Read-only:** staging URL plus a test login — ask JJ, they are not in the repo.
+- **Read-only:** ask JJ for both instance URLs and a login.
 - **To deploy:** please use your own instance rather than staging; `pos-cli sync` from two
   machines against one instance overwrites. Add yourself in the Partner Portal and
   `pos-cli env add` for your own token.
