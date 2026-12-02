@@ -71,14 +71,14 @@
 
   {%- comment -%}
     common-styling first, our stylesheet after, so our tokens and components win.
-    No reset: true. The module README warns against the reset in an existing app,
+    reset: false — the module README warns against the reset in an existing app,
     and app.css is already a complete design system.
 
     PERF: init pulls in 17 stylesheets plus easyMDE, highlight.js and uppy on
     every page. Measure and consider loading it only on pages with module UI
     once the port is done.
   {%- endcomment -%}
-  {% render 'modules/common-styling/init' %}
+  {% render 'modules/common-styling/init', reset: false %}
   <link rel="stylesheet" href="{{ 'styles/app.css' | asset_url }}">
 
   <style>
