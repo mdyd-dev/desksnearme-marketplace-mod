@@ -1,0 +1,95 @@
+# Reviewer brief
+
+For a platformOS engineer reviewing this repo. Read this before `CLAUDE.md`.
+
+## What this is
+
+Desks Near Me — a workspace listing marketplace (guest / host / admin). It is being **rebuilt
+module-first** on platformOS, on top of the official `pos-modules`, rather than migrated from the
+old MarketplaceKit app.
+
+Review the branch **`modular`**, not `main`. `main` is the initial import and is 8 commits behind.
+
+## State: foundation only
+
+Nine commits in. The old 9,847-line `app/` was deliberately cleared in `78a8d56` and is being
+rebuilt step by step. What exists today:
+
+| Area | Status |
+| :--- | :--- |
+| Modules installed | `core`, `common-styling`, `user`, `captchas`, `captchas_recaptcha`, `tests` |
+| Pages | homepage, `/signup`, `POST /signup` handler |
+| Layouts | `application`, `mailer` |
+| Module overrides | 2 files (`core` validation translation, `user` role permissions) |
+| Migrations | 1 (`setup_user_default_role`) |
+| Carried over unchanged | `app/assets` (CSS design system, JS, fonts, images), `app/translations` |
+| Not yet rebuilt | listings, photos, geo search, messaging, favorites, profiles, admin |
+
+Staging runs this branch and serves the module build. Ask JJ for the instance URL.
+
+> **`CLAUDE.md` is stale.** It was written before the modular pivot and still describes the old
+> structure (`app/schema/*.yml`, `app/graphql/**`, listings/messages/profiles pages). None of
+> that exists on this branch. It is useful only as a description of the *product* and of where
+> the rebuild is heading. `MODULARIZATION_PLAN.md` is the current source of truth.
+
+## What a review is most useful on
+
+In priority order. The first three are the decisions that shape everything still to be built, so
+they are worth more scrutiny than the ~6 files of app code.
+
+1. **Custom profile fields: side table vs. overriding the module profile.**
+   `MODULARIZATION_PLAN.md` §2 concludes that `PROFILE_MODULE` is a dead extension point in
+   `user` 5.3.2 — the `*_proxy` files ship but nothing in the monorepo calls them, so custom
+   profile fields cannot be added by configuration. The plan chooses a `near_me_profile` side
+   table keyed by `user_id` over a six-file override of the module profile.
+   **Is the dead-extension-point reading correct, and is the side table the right call?**
+
+2. **Authorization: keep front-matter policies, rewrite their bodies to `can_do`.**
+   §3 keeps POS `authorization_policies` in page front-matter and rewrites the policy files to
+   call `modules/user/helpers/can_do`, rather than converting every protected page to in-body
+   `can_do_or_redirect` includes. **Any reason this mixes badly with the module's RBAC model?**
+
+3. **Email verification.** The module's verify endpoint is a GET that writes. The old app
+   deliberately used a two-step POST. Adopt the module flow as shipped, or keep ours and leave
+   `USER_EMAIL_VERIFICATION_ENABLED` off?
+
+4. **Module usage in the code that exists.** Signup is app-owned and role-aware because the
+   module's `POST /users` ignores a submitted role and falls back to `USER_DEFAULT_ROLE`. Is the
+   wrapper the right shape, or is there a supported way to pass a role?
+
+5. **Slug collisions.** Risk R2 in the plan: unknown whether module registration URLs under
+   `users/` will route against our pages. Still unresolved.
+
+6. **Upstream bug.** `docs/upstream/core-too-short-message.md` documents a
+   `pos-module-core` validation-message bug found during this work. If it is real, it would be
+   good to get it routed internally.
+
+The plan's own open questions are listed at the end of `MODULARIZATION_PLAN.md`.
+
+## Deliberate — please don't file these
+
+- **No bookings, reservations or payments.** Out of scope by product guardrail; `payments` /
+  `payments_stripe` declined for that reason.
+- **No blog, no programmatic SEO pages.** Dropped from the legacy app on purpose.
+- **`chat` module declined this pass.** Messaging will be our own module. Reasoning in §1.6 —
+  the module has no `listing_id` on its conversation schema, and no archiving or message
+  reporting, both of which we ship.
+- **Our CSS is not the `pos-` system.** `app/assets/styles/app.css` is the product's visual
+  identity (brick-red brand, Archivo). It coexists with `common-styling` by prefix and load
+  order. The `common-styling` reset is deliberately **not** adopted.
+- **Price is always visible.** Every listing shows per-period pricing. There is no
+  "contact host for price" state, by design.
+- **`NestedGraphQLQuery` lint warnings are intentional** where they remain — POS has no bulk
+  mutations.
+
+## Running it
+
+- **Read-only:** staging URL plus a test login — ask JJ, they are not in the repo.
+- **To deploy:** please use your own instance rather than staging; `pos-cli sync` from two
+  machines against one instance overwrites. Add yourself in the Partner Portal and
+  `pos-cli env add` for your own token.
+- Constants are **not** in the repo and a fresh instance needs them set in the Partner Portal, or
+  signup and maps break: `geoapify_api_key`, `geoapify_map_key`, `recaptcha_site_key`,
+  `recaptcha_secret_key`. Note the reCAPTCHA key is **v2 checkbox** — it cannot be rendered
+  invisible, and a wrong assumption there looks healthy in the DOM.
+- Node is pinned to **node@22** for `pos-cli` compatibility.
