@@ -104,9 +104,11 @@ The plan's own open questions are listed at the end of `MODULARIZATION_PLAN.md`.
 - **`chat` module declined this pass.** Messaging will be our own module. Reasoning in §1.6 —
   the module has no `listing_id` on its conversation schema, and no archiving or message
   reporting, both of which we ship.
-- **Our CSS is not the `pos-` system.** `app/assets/styles/app.css` is the product's visual
-  identity (brick-red brand, Archivo). It coexists with `common-styling` by prefix and load
-  order. The `common-styling` reset is deliberately **not** adopted.
+- **Design is out of scope.** The visual design was taken from Gyongy's design files, so it is
+  not up for review — only how it is implemented. `app/assets/styles/app.css` is the product's
+  visual identity (brick-red brand, Archivo); it is not the `pos-` system, it coexists with
+  `common-styling` by prefix and load order, and the `common-styling` reset is deliberately
+  **not** adopted.
 - **Price is always visible.** Every listing shows per-period pricing. There is no
   "contact host for price" state, by design.
 - **`NestedGraphQLQuery` lint warnings are intentional** where they remain — POS has no bulk
