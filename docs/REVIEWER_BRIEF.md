@@ -62,6 +62,25 @@ has never actually run on an instance — `c0f6916` says as much in its own mess
 > description of the *product* and of where the rebuild is heading.
 > `MODULARIZATION_PLAN.md` is the current source of truth.
 
+## Linting
+
+This code was written before the project had any platformOS tooling wired up. `.mcp.json` — the
+supervisor, pos-cli, and the Liquid and GraphQL reference servers — landed on 2026-10-28, nine
+days after the build, and nothing has been written here since. So none of it went through
+validate-before-write, and `pos-cli check run` was first run against it on 2026-12-02. Expect
+convention drift rather than checked code.
+
+It now reports **0 errors across 432 files**, with 21 warnings, all expected:
+
+- **15 × `MissingPage`** — the nav and footer links whose pages the rebuild has not restored.
+  Same root cause as the dead links above.
+- **6 × `DeprecatedGraphQLField`** — inside the vendored `core`, `user` and `captchas_recaptcha`
+  modules, not our code.
+
+The one error it did find is fixed in `9705f4a`: `{% render 'modules/common-styling/init' %}` was
+omitting the `reset` argument the partial documents as required. Nil is falsy, so the reset
+stylesheet was already being skipped, which is what we want — but the argument now says so.
+
 ## What a review is most useful on
 
 In priority order. The first three are the decisions that shape everything still to be built, so
